@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="row justify-content-center mt-2">
+    <div class="col-lg-10">
+      <div class="p-4 glass">
+        {% if row is none %}
+          <h2 class="fw-bold">Record Not Found</h2>
+          <p class="muted">That Record ID doesn’t exist.</p>
+          <a class="btn btn-soft" href="/records">Back to Records</a>
+        {% else %}
+          <div class="d-flex align-items-start justify-content-between gap-3">
+            <div>
+              <h2 class="fw-bold mb-1"><i class="bi bi-file-earmark-text me-2"></i>Record Details</h2>
+              <div class="muted">Uploaded file: <b>{{ row["original_filename"] }}</b></div>
+            </div>
+            <a class="btn btn-soft" href="/records"><i class="bi bi-arrow-left me-1"></i>Back</a>
+          </div>
+
+          <hr class="border-light opacity-25">
+
+          <div class="glass2 p-3">
+            <p class="mb-2">
+              <b>Record ID:</b> <span class="mono" id="rid2">{{ row["id"] }}</span>
+              <button class="btn btn-sm btn-soft ms-2" onclick="copyText('rid2')"><i class="bi bi-clipboard"></i> Copy</button>
+            </p>
+            <p class="mb-2"><b>Stored Hash:</b> <span class="mono" id="h2">{{ row["stored_hash"] }}</span>
+              <button class="btn btn-sm btn-soft ms-2" onclick="copyText('h2')"><i class="bi bi-clipboard"></i> Copy</button>
+            </p>
+            <p class="mb-0"><b>Uploaded At (UTC):</b> <span class="mono">{{ row["uploaded_at"] }}</span></p>
+          </div>
+
+          <div class="d-flex gap-2 mt-3 flex-wrap">
+            <a class="btn btn-soft" href="/download/encrypted/{{ row['id'] }}"><i class="bi bi-file-earmark-lock me-1"></i>Download Encrypted</a>
+            <a class="btn btn-soft" href="/report/{{ row['id'] }}">
+  <i class="bi bi-file-earmark-medical me-1"></i>Integrity Report
+</a>
+
+            <a class="btn btn-soft" href="/report/{{ row['id'] }}"><i class="bi bi-file-earmark-medical me-1"></i>Report</a>
+          </div>
+
+          <div class="glass2 p-3 mt-3">
+            <h5 class="fw-bold mb-2"><i class="bi bi-unlock me-2"></i>Download Decrypted (requires code)</h5>
+            <form method="POST" action="/download/decrypted/{{ row['id'] }}">
+              <div class="row g-2">
+                <div class="col-md-6">
+                  <input class="form-control form-control-lg" name="code" placeholder="Enter 6-digit Verification Code" required>
+                </div>
+                <div class="col-md-6">
+                  <button class="btn btn-primary btn-lg w-100" type="submit">
+                    <i class="bi bi-download me-2"></i>Decrypt & Download
+                  </button>
+                </div>
+              </div>
+              <div class="small-help mt-2">The code is shown only during upload. We store only its hash in the database.</div>
+            </form>
+          </div>
+
+          <div class="glass2 p-3 mt-3">
+            <h5 class="fw-bold mb-2"><i class="bi bi-clock-history me-2"></i>Recent Activity</h5>
+            {% if logs|length == 0 %}
+              <div class="muted">No activity yet.</div>
+            {% else %}
+              <div class="table-responsive">
+                <table class="table table-darkish table-sm align-middle">
+                  <thead>
+                    <tr>
+                      <th>Action</th>
+                      <th>Details</th>
+                      <th>Time (UTC)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for l in logs %}
+                      <tr>
+                        <td class="mono">{{ l["action"] }}</td>
+                        <td class="muted">{{ l["details"] }}</td>
+                        <td class="mono">{{ l["created_at"] }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

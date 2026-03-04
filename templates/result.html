@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="mt-2">
+  <div class="glass p-4">
+
+    {% if mode == "upload" %}
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div>
+          <h2 class="fw-bold mb-1"><i class="bi bi-check2-circle me-2"></i>Upload Complete</h2>
+          <div class="muted">Your file has been encrypted and its SHA-256 fingerprint stored.</div>
+        </div>
+        <span class="badge badge-ok px-3 py-2"><i class="bi bi-lock me-1"></i>Encrypted at Rest</span>
+      </div>
+
+      <hr class="border-light opacity-25 my-4">
+
+      <div class="row g-3">
+        <div class="col-lg-7">
+          <div class="glass2 p-3">
+            <div class="muted small">Record ID</div>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+              <span class="mono" id="rid">{{ record_id }}</span>
+              <button class="btn btn-sm btn-soft" onclick="copyText('rid')"><i class="bi bi-clipboard me-1"></i>Copy</button>
+            </div>
+
+            <div class="muted small mt-3">Filename</div>
+            <div class="fw-bold">{{ filename }}</div>
+
+            <div class="muted small mt-3">Stored SHA-256</div>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+              <span class="mono" id="h">{{ file_hash }}</span>
+              <button class="btn btn-sm btn-soft" onclick="copyText('h')"><i class="bi bi-clipboard me-1"></i>Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="glass2 p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+              <div class="fw-bold"><i class="bi bi-key me-2"></i>Verification Code</div>
+              <span class="badge badge-warn px-3 py-2">Show once</span>
+            </div>
+            <p class="muted mt-2 mb-2">
+              Save this code. It is required to decrypt/download the original media later.
+            </p>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+              <span class="mono fs-4" id="vc">{{ verification_code }}</span>
+              <button class="btn btn-sm btn-soft" onclick="copyText('vc')"><i class="bi bi-clipboard me-1"></i>Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 flex-wrap mt-4">
+        <a class="btn btn-primary btn-lg" href="/records/{{ record_id }}">
+          <i class="bi bi-box-arrow-up-right me-2"></i>Open Record
+        </a>
+        <a class="btn btn-soft btn-lg" href="/report/{{ record_id }}">
+          <i class="bi bi-file-earmark-medical me-2"></i>Integrity Report
+        </a>
+        <a class="btn btn-soft btn-lg" href="/records">
+          <i class="bi bi-database me-2"></i>All Records
+        </a>
+      </div>
+
+    {% elif mode == "verify" %}
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div>
+          <h2 class="fw-bold mb-1"><i class="bi bi-fingerprint me-2"></i>Verification Result</h2>
+          <div class="muted">We compared the computed hash with the stored SHA-256 fingerprint.</div>
+        </div>
+
+        {% if status == "authentic" %}
+          <span class="badge badge-ok px-3 py-2"><i class="bi bi-shield-check me-1"></i>AUTHENTIC</span>
+        {% elif status == "tampered" %}
+          <span class="badge badge-bad px-3 py-2"><i class="bi bi-shield-x me-1"></i>TAMPERED</span>
+        {% else %}
+          <span class="badge badge-warn px-3 py-2"><i class="bi bi-question-circle me-1"></i>UNKNOWN</span>
+        {% endif %}
+      </div>
+
+      <hr class="border-light opacity-25 my-4">
+
+      <div class="glass2 p-3">
+        <div class="muted small">Record ID</div>
+        <div class="mono">{{ record_id }}</div>
+
+        {% if stored_hash %}
+          <div class="muted small mt-3">Stored SHA-256</div>
+          <div class="mono">{{ stored_hash }}</div>
+        {% endif %}
+
+        {% if computed_hash %}
+          <div class="muted small mt-3">Computed SHA-256</div>
+          <div class="mono">{{ computed_hash }}</div>
+        {% endif %}
+      </div>
+
+      <div class="d-flex gap-2 flex-wrap mt-4">
+        <a class="btn btn-primary btn-lg" href="/verify"><i class="bi bi-arrow-repeat me-2"></i>Verify Another</a>
+        <a class="btn btn-soft btn-lg" href="/records/{{ record_id }}"><i class="bi bi-box-arrow-up-right me-2"></i>Open Record</a>
+        <a class="btn btn-soft btn-lg" href="/report/{{ record_id }}"><i class="bi bi-file-earmark-medical me-2"></i>Report</a>
+      </div>
+    {% endif %}
+
+  </div>
+</div>
+
+{% endblock %}

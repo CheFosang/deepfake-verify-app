@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="row g-4 mt-2">
+    <div class="col-lg-4">
+      <div class="glass p-4">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <div class="muted">Total Records</div>
+            <div class="display-6 fw-bold">{{ total_records }}</div>
+          </div>
+          <i class="bi bi-database fs-1"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="glass p-4">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <div class="muted">Verification Attempts</div>
+            <div class="display-6 fw-bold">{{ total_verifies }}</div>
+          </div>
+          <i class="bi bi-fingerprint fs-1"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="glass p-4">
+        <div class="d-flex align-items-center justify-content-between">
+          <div>
+            <div class="muted">Tampered Detected</div>
+            <div class="display-6 fw-bold">{{ tampered_count }}</div>
+          </div>
+          <i class="bi bi-shield-x fs-1"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="glass p-4">
+        <h4 class="fw-bold mb-3"><i class="bi bi-clock-history me-2"></i>Recent Activity</h4>
+
+        {% if recent|length == 0 %}
+          <div class="muted">No activity yet.</div>
+        {% else %}
+          <div class="table-responsive">
+            <table class="table table-darkish table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Record ID</th>
+                  <th>Action</th>
+                  <th>Details</th>
+                  <th>Time (UTC)</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for r in recent %}
+                  <tr>
+                    <td class="mono">{{ r["record_id"] }}</td>
+                    <td class="mono">{{ r["action"] }}</td>
+                    <td class="muted">{{ r["details"] }}</td>
+                    <td class="mono">{{ r["created_at"] }}</td>
+                    <td class="text-end">
+                      {% if r["record_id"] %}
+                        <a class="btn btn-sm btn-soft" href="/records/{{ r['record_id'] }}">Open</a>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

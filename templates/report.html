@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="mt-2">
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
+      <div>
+        <h2 class="fw-bold mb-1"><i class="bi bi-file-earmark-medical me-2"></i>Integrity Report</h2>
+        <div class="muted">Printable report for documentation and defense evidence.</div>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary" onclick="window.print()">
+          <i class="bi bi-printer me-1"></i>Print / Save PDF
+        </button>
+        <a class="btn btn-soft" href="/records"><i class="bi bi-arrow-left me-1"></i>Back</a>
+      </div>
+    </div>
+
+    <div class="glass p-4 mt-3" id="reportArea">
+      {% if row is none %}
+        <h4 class="fw-bold">Record Not Found</h4>
+        <p class="muted">No report can be generated for an unknown Record ID.</p>
+      {% else %}
+        <div class="row g-3">
+          <div class="col-lg-8">
+            <div class="glass2 p-3">
+              <div class="fw-bold mb-2">Record Information</div>
+              <div><b>Record ID:</b> <span class="mono">{{ row["id"] }}</span></div>
+              <div><b>Filename:</b> {{ row["original_filename"] }}</div>
+              <div><b>Uploaded At (UTC):</b> <span class="mono">{{ row["uploaded_at"] }}</span></div>
+              <div class="mt-2"><b>Stored SHA-256:</b> <span class="mono">{{ row["stored_hash"] }}</span></div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="glass2 p-3 h-100">
+              <div class="fw-bold mb-2">Conclusion</div>
+              {% if latest_status == "authentic" %}
+                <span class="badge badge-ok px-3 py-2">AUTHENTIC ✅</span>
+              {% elif latest_status == "tampered" %}
+                <span class="badge badge-bad px-3 py-2">TAMPERED ❌</span>
+              {% else %}
+                <span class="badge badge-warn px-3 py-2">UNKNOWN ⚠</span>
+              {% endif %}
+              <p class="muted mt-2 mb-0">
+                Conclusion is based on the most recent verification activity in the audit log.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass2 p-3 mt-3">
+          <div class="fw-bold mb-2">Verification & Activity History</div>
+          {% if logs|length == 0 %}
+            <div class="muted">No activity recorded.</div>
+          {% else %}
+            <div class="table-responsive">
+              <table class="table table-darkish table-sm align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Action</th>
+                    <th>Details</th>
+                    <th>Time (UTC)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for l in logs %}
+                    <tr>
+                      <td class="mono">{{ l["action"] }}</td>
+                      <td class="muted">{{ l["details"] }}</td>
+                      <td class="mono">{{ l["created_at"] }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="muted small mt-3">
+          Hashing: SHA-256. Encryption at rest: AES-256-GCM. Verification: hash comparison.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <style>
+    @media print {
+      nav, .toast-container, .btn { display: none !important; }
+      body { background: white !important; color: black !important; }
+      .glass, .glass2 { border: 1px solid #ddd !important; background: white !important; }
+      .muted { color: #333 !important; }
+      .mono { color: #111 !important; }
+    }
+  </style>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mt-2">
+
+  <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
+    <div>
+      <h2 class="fw-bold mb-1"><i class="bi bi-database me-2"></i>Records</h2>
+      <div class="muted">Search by Record ID or filename. Open a record to view details, downloads, and report.</div>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a class="btn btn-soft" href="/"><i class="bi bi-cloud-arrow-up me-1"></i>Upload</a>
+      <a class="btn btn-soft" href="/verify"><i class="bi bi-fingerprint me-1"></i>Verify</a>
+      <a class="btn btn-soft" href="/dashboard"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a>
+    </div>
+  </div>
+
+  <div class="glass p-4 mt-3">
+    <form method="GET" action="/records" class="row g-2 align-items-center">
+      <div class="col-lg-8">
+        <input class="form-control form-control-lg" name="q" value="{{ q or '' }}"
+               placeholder="Search by Record ID or filename...">
+      </div>
+      <div class="col-lg-4 d-flex gap-2">
+        <button class="btn btn-primary btn-lg w-100" type="submit">
+          <i class="bi bi-search me-2"></i>Search
+        </button>
+        <a class="btn btn-soft btn-lg" href="/records">
+          <i class="bi bi-x-circle me-2"></i>Clear
+        </a>
+      </div>
+    </form>
+
+    <hr class="border-light opacity-25 my-4">
+
+    {% if rows|length == 0 %}
+      <div class="glass2 p-4 text-center">
+        <div class="fs-1 mb-2"><i class="bi bi-inbox"></i></div>
+        <div class="fw-bold">No records found</div>
+        <div class="muted">Upload a trusted original first to start building integrity records.</div>
+        <a class="btn btn-primary mt-3" href="/"><i class="bi bi-cloud-arrow-up me-2"></i>Upload a File</a>
+      </div>
+    {% else %}
+      <div class="table-responsive">
+        <table class="table table-darkish table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Record ID</th>
+              <th>Filename</th>
+              <th>Uploaded (UTC)</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in rows %}
+              <tr>
+                <td class="mono">{{ r["id"] }}</td>
+                <td>{{ r["original_filename"] }}</td>
+                <td class="mono">{{ r["uploaded_at"] }}</td>
+                <td class="text-end">
+                  <a class="btn btn-sm btn-soft" href="/records/{{ r['id'] }}">
+                    <i class="bi bi-box-arrow-up-right me-1"></i>Open
+                  </a>
+                  <a class="btn btn-sm btn-soft" href="/report/{{ r['id'] }}">
+                    <i class="bi bi-file-earmark-medical me-1"></i>Report
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

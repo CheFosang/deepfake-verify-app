@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload Media</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>Real-Time Encrypted Video & Audio Verification</h1>
+    <p class="sub">
+      Upload a video/audio file. The system generates a SHA-256 hash for integrity
+      and encrypts the file for secure storage.
+    </p>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="alert">
+          {% for msg in messages %}
+            <div>{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="card">
+      <h2>Upload Media</h2>
+
+      <form action="/upload" method="POST" enctype="multipart/form-data">
+        <input type="file" name="file" required />
+        <button type="submit">Upload & Secure</button>
+      </form>
+
+      <p class="hint">Supported: mp3, wav, mp4, mov, m4a, aac, avi, mkv, webm</p>
+    </div>
+
+    <div class="links">
+  <a href="/verify">Go to Verification Page →</a>
+  <a href="/records">View Records →</a>
+</div>
+
+  </div>
+</body>
+</html>
+{% extends "base.html" %}
+{% block content %}
+  <div class="row g-4 align-items-stretch mt-2">
+    <div class="col-lg-7">
+      <div class="p-4 glass h-100">
+        <h1 class="fw-bold mb-2">Real-Time Encrypted Video & Audio Verification</h1>
+        <p class="muted mb-4">
+          Upload media → we compute a <b>SHA-256 integrity fingerprint</b> and store an <b>AES-256-GCM encrypted</b> version.
+          Later, verify authenticity by re-uploading and comparing hashes.
+        </p>
+
+        <div class="glass2 p-3">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-info-circle"></i>
+            <span class="small-help">Supported: mp3, wav, mp4, mov, m4a, aac, avi, mkv, webm</span>
+          </div>
+
+          <form action="/upload" method="POST" enctype="multipart/form-data">
+            <input class="form-control form-control-lg" type="file" name="file" required>
+            <div class="d-flex gap-2 mt-3">
+              <button class="btn btn-primary btn-lg" type="submit">
+                <i class="bi bi-lock me-2"></i>Upload & Secure
+              </button>
+              <a class="btn btn-soft btn-lg" href="/verify">
+                <i class="bi bi-check2-circle me-2"></i>Verify
+              </a>
+            </div>
+          </form>
+        </div>
+
+        <div class="mt-3 muted small">
+          Tip: Upload once to create a trusted reference. Any later modification (even tiny) changes the hash.
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="p-4 glass h-100">
+        <h4 class="fw-bold mb-3"><i class="bi bi-stars me-2"></i>What this protects</h4>
+        <ul class="muted mb-4">
+          <li>Detects tampering: hash mismatch = altered media</li>
+          <li>Encrypted storage: protects files at rest</li>
+          <li>Audit trail: records upload/verify/download events</li>
+        </ul>
+
+        <div class="glass2 p-3">
+          <div class="d-flex align-items-center justify-content-between">
+            <div>
+              <div class="fw-bold">Ready for defense demo</div>
+              <div class="small-help">Upload → get Record ID → verify authentic/tampered</div>
+            </div>
+            <i class="bi bi-shield-check fs-2"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
